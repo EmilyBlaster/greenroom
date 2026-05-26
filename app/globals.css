@@ -3,25 +3,129 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f0eee7;
+  --ink: #141312;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background-color: var(--bg);
+  touch-action: manipulation;
+}
+
+/* Body text refuses to strand a single word on the last line. Headings are
+   left to wrap normally — `text-wrap: balance` breaks headlines that contain
+   inline pills, so it is applied per-element only where it is safe. */
+@layer base {
+  p,
+  li {
+    text-wrap: pretty;
+  }
+}
+
+::selection {
+  background-color: #35c878;
+  color: #0b3f25;
+}
+
+/* Visible keyboard focus on every interactive element. */
+:focus-visible {
+  outline: 2px solid #1b8a50;
+  outline-offset: 2px;
+}
+
+/* Tactile lift for tile cards. Subtle, ease-out, no layout reflow.
+   On hover the card rises and a hairline mint ring fades in at the edge. */
+.lift {
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 0 0 rgba(53, 200, 120, 0);
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 18px 38px -18px rgba(20, 19, 18, 0.3),
+    0 0 0 1px rgba(53, 200, 120, 0.28);
+}
+
+/* Icon holder inside a tile: a tinted rounded square that reacts to the
+   card's hover (scale + a small tilt) for an alive, Voyage-style feel. */
+.tile-icon {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lift:hover .tile-icon {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+@layer components {
+  /* Bold modern display headline. */
+  .display {
+    @apply font-display font-extrabold tracking-[-0.02em];
+  }
+
+  /* Small bold uppercase label. */
+  .kicker {
+    @apply text-[12px] font-bold uppercase tracking-[0.1em] text-muted;
+  }
+
+  /* A pill that holds a word inside a headline, like "stuck". */
+  .ink-pill {
+    @apply inline-flex items-center justify-center rounded-full bg-ink px-[0.5em] text-bg;
+  }
+  .mint-hl {
+    @apply rounded-[0.28em] bg-green px-[0.22em] text-green-ink;
+  }
+
+  .prose-answer {
+    @apply text-[17px] leading-[1.72] text-ink-soft;
+  }
+  .prose-answer p {
+    @apply mb-4;
+  }
+  .prose-answer p:last-child {
+    @apply mb-0;
+  }
+  .prose-answer strong {
+    @apply font-semibold text-ink;
+  }
+
+  /* Tiny technical label, used only inside the dark run sheet. */
+  .mono-dim {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-bg/45;
+  }
+}
+
+details[open] .run-chevron {
+  transform: rotate(180deg);
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(20, 19, 18, 0.05) 0%,
+      rgba(20, 19, 18, 0.1) 50%,
+      rgba(20, 19, 18, 0.05) 100%
+    );
+    background-size: 800px 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
