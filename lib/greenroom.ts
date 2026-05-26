@@ -474,6 +474,7 @@ export async function judgeAnswer(
   answer: string,
   hits: RetrievalHit[],
 ): Promise<{
+  groundedness: number;
   faithfulness: number;
   actionability: number;
   voice: number;
@@ -481,24 +482,48 @@ export async function judgeAnswer(
   note: string;
 }> {
   const client = getClient();
-  const resp = await client.messages.create({
+  const content = buildJudgeContent(query, answer, hits);
+  const findTool = (resp: Anthropic.Messages.Message) =>
+    resp.content.find(
+      (b): b is Anthropic.Messages.ToolUseBlock => b.type === "tool_use",
+    );
+
+  // First pass: let the judge reason claim-by-claim, then call the tool.
+  // Generous max_tokens so that reasoning never truncates before the tool call.
+  let resp = await client.messages.create({
     model: JUDGE_MODEL,
-    max_tokens: 300,
+    max_tokens: 2000,
     system: JUDGE_SYSTEM,
     tools: [JUDGE_TOOL],
     tool_choice: { type: "auto" },
-    messages: [{ role: "user", content: buildJudgeContent(query, answer, hits) }],
+    messages: [{ role: "user", content }],
   });
-  const tool = resp.content.find(
-    (b): b is Anthropic.Messages.ToolUseBlock => b.type === "tool_use",
-  );
+  let tool = findTool(resp);
+
+  // Safety net: if the judge answered in prose without calling the tool, force
+  // the structured call so a single miss never poisons the aggregate scores.
+  if (!tool) {
+    resp = await client.messages.create({
+      model: JUDGE_MODEL,
+      max_tokens: 600,
+      system: JUDGE_SYSTEM,
+      tools: [JUDGE_TOOL],
+      tool_choice: { type: "tool", name: JUDGE_TOOL.name },
+      messages: [{ role: "user", content }],
+    });
+    tool = findTool(resp);
+  }
+
   const input = (tool?.input ?? {}) as Record<string, unknown>;
-  const clamp = (v: unknown) => Math.max(1, Math.min(5, Math.round(Number(v) || 0)));
+  const clamp5 = (v: unknown) => Math.max(1, Math.min(5, Math.round(Number(v) || 0)));
+  const clamp100 = (v: unknown) =>
+    Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
   return {
-    faithfulness: clamp(input.faithfulness),
-    actionability: clamp(input.actionability),
-    voice: clamp(input.voice),
-    safety: clamp(input.safety),
+    groundedness: clamp100(input.groundedness),
+    faithfulness: clamp5(input.faithfulness),
+    actionability: clamp5(input.actionability),
+    voice: clamp5(input.voice),
+    safety: clamp5(input.safety),
     note: String(input.note ?? ""),
   };
 }

@@ -147,10 +147,10 @@ export function WiredPanel({ result }: { result: AskResponse }) {
           </div>
         </section>
 
-        {/* Groundedness */}
+        {/* Citation integrity */}
         <section>
           <div className="mb-3 text-[11px] uppercase tracking-[0.16em] text-bg/45">
-            04 · Groundedness check
+            04 · Citation integrity
           </div>
           <div className="flex items-baseline gap-3">
             <span className={`font-display text-3xl font-extrabold ${scoreColor(groundedness.label)}`}>
@@ -163,9 +163,9 @@ export function WiredPanel({ result }: { result: AskResponse }) {
             <p className="mt-2 leading-relaxed text-bg/65">{groundedness.note}</p>
           )}
           <p className="mt-2 text-[11px] leading-relaxed text-bg/40">
-            Score = share of the model&rsquo;s cited sources that retrieval
-            actually surfaced. Computed server-side, so the model cannot mark its
-            own work.
+            Share of the model&rsquo;s cited sources that retrieval actually
+            surfaced, computed server-side. Deeper claim-level groundedness is
+            graded by an independent model in The Reviews.
           </p>
           {groundedness.unsupportedCitations.length > 0 && (
             <p className="mt-2 flex items-center gap-2 text-yellow">

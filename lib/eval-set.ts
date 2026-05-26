@@ -171,8 +171,10 @@ export const EVAL_SET: EvalCase[] = [
   },
 ];
 
-/** Independent-judge quality scores, each 1-5. */
+/** Independent-judge scores. Quality dimensions are 1-5; groundedness is 0-100. */
 export interface QualityScores {
+  /** 0-100 claim-level grounding, the headline grounding number. */
+  groundedness: number;
   faithfulness: number;
   actionability: number;
   voice: number;

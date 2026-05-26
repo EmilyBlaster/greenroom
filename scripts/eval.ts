@@ -108,10 +108,13 @@ async function main() {
       outScope.length,
     ),
     falseRefusals: inScope.filter((c) => c.coverage === "uncovered").length,
-    meanGroundedness: answeredInScope.length
+    // Headline grounding: the independent judge's 0-100 claim-level score,
+    // not the deterministic citation check (which is reported separately as
+    // citationIntegrity). The judge grades how well claims trace to sources.
+    meanGroundedness: judged.length
       ? Math.round(
-          answeredInScope.reduce((s, c) => s + c.groundedness, 0) /
-            answeredInScope.length,
+          judged.reduce((s, c) => s + (c.quality?.groundedness ?? 0), 0) /
+            judged.length,
         )
       : 0,
     citationIntegrity: pct(

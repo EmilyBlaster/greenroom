@@ -116,8 +116,9 @@ export default function ReviewsPage() {
           />
           <Stat
             end={s.meanGroundedness}
+            suffix="/100"
             label="Mean groundedness"
-            note="Server-side: cited sources that were actually retrieved."
+            note="Independent judge's claim-level score: how well each answer traces to its sources."
           />
           <Stat
             end={s.citationIntegrity}
@@ -213,7 +214,7 @@ export default function ReviewsPage() {
                       </span>
                     </>
                   )}
-                  {c.coverage !== "uncovered" && <> · g{c.groundedness}</>}
+                  {c.quality && <> · g{c.quality.groundedness}</>}
                 </div>
               </div>
               <div className="row-start-1 justify-self-end sm:row-auto sm:justify-self-start">
@@ -231,10 +232,11 @@ export default function ReviewsPage() {
 
         <p className="mt-8 max-w-reading text-[13px] leading-relaxed text-muted">
           Regenerate with <span className="font-semibold text-ink">npm run eval</span>.
-          The groundedness score is computed in code, not self-reported by the
-          model, so it cannot grade its own work. A production version would add
-          regression runs on every library or prompt change, plus human-rated
-          answer quality on a sampled set.
+          Two checks, on purpose: citation integrity is computed deterministically
+          in code, and groundedness is graded by an independent model, a different
+          one from the author, so the system never grades its own work. A
+          production version would add regression runs on every library or prompt
+          change, plus human-rated answer quality on a sampled set.
         </p>
       </main>
       <Footer />
